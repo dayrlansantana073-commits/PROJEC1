@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Matemática Aplicada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-card {
+            background-color: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease-in-out;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(.disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #22c55e !important; /* green-500 */
+            color: white !important;
+            border-color: #16a34a !important; /* green-600 */
+        }
+        .incorrect {
+            background-color: #ef4444 !important; /* red-500 */
+            color: white !important;
+            border-color: #dc2626 !important; /* red-600 */
+            opacity: 0.7;
+        }
+        .disabled {
+            pointer-events: none;
+        }
+        #feedback-container p, #info-screen p, #info-screen li {
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div id="quiz-container" class="w-full max-w-2xl mx-auto">
+        <!-- Tela Inicial -->
+        <div id="start-screen" class="quiz-card p-8 md:p-12 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Quiz de Matemática Aplicada</h1>
+            <p class="text-gray-600 mb-8 text-base md:text-lg">
+                Bem-vindo! Este quiz testará seus conhecimentos em geometria e relações métricas. Antes de começar, vamos revisar alguns conceitos importantes.
+            </p>
+            <button id="start-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-full hover:bg-blue-700 transition-colors text-lg shadow-lg">
+                Revisar Conceitos
+            </button>
+        </div>
+
+        <!-- Tela de Informações -->
+        <div id="info-screen" class="quiz-card p-8 md:p-10 text-left hidden">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6 text-center">Relações Métricas no Triângulo Retângulo</h1>
+            <div class="text-center mb-4">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-48" viewBox="0 0 150 100"><title>Diagrama de Relações Métricas</title><polygon points="10,90 130,90 10,10" fill="rgba(139, 195, 255, 0.1)" stroke="#333" stroke-width="1.5"/><line x1="10" y1="10" x2="33.2" y2="90" stroke-dasharray="3,3" stroke="red" stroke-width="1"/><rect x="10" y="82" width="8" height="8" fill="none" stroke="#333" stroke-width="1.5"/><text x="60" y="98" font-size="10" fill="#3b82f6">a (hipotenusa)</text><text x="13" y="50" font-size="10" fill="#3b82f6" transform="rotate(-90 13,50)">c (cateto)</text><text x="60" y="45" font-size="10" fill="#3b82f6">b (cateto)</text><text x="35" y="55" font-size="10" fill="red">h (altura)</text><text x="15" y="98" font-size="10" fill="red">m</text><text x="75" y="98" font-size="10" fill="red">n</text></svg>
+            </div>
+            <p class="text-gray-700 mb-4">Em um triângulo retângulo, podemos identificar os seguintes elementos:</p>
+            <ul class="list-disc list-inside text-gray-700 space-y-2 mb-6">
+                <li><b>Hipotenusa (a):</b> O lado oposto ao ângulo de 90°.</li>
+                <li><b>Catetos (b, c):</b> Os lados que formam o ângulo de 90°.</li>
+                <li><b>Altura (h):</b> A linha perpendicular da hipotenusa ao vértice do ângulo reto.</li>
+                <li><b>Projeções (m, n):</b> Segmentos que a altura divide na hipotenusa.</li>
+            </ul>
+            <p class="text-gray-700 font-semibold mb-2">Principais Fórmulas:</p>
+             <ul class="list-none text-gray-700 space-y-1">
+                <li><b>Teorema de Pitágoras:</b> a² = b² + c²</li>
+                <li><b>Relação da Altura:</b> h² = m * n</li>
+                <li><b>Relações dos Catetos:</b> b² = a * m  &nbsp; | &nbsp; c² = a * n</li>
+                <li><b>Relação Final:</b> a * h = b * c</li>
+            </ul>
+            <div class="mt-8 text-center">
+                <button id="start-questions-btn" class="bg-green-600 text-white font-bold py-3 px-8 rounded-full hover:bg-green-700 transition-colors text-lg shadow-lg">
+                    Começar Quiz
+                </button>
+            </div>
+        </div>
+
+
+        <!-- Tela do Quiz -->
+        <div id="question-screen" class="quiz-card p-8 md:p-10 hidden">
+            <div id="quiz-header" class="flex justify-between items-center mb-6">
+                <h2 id="question-number" class="text-xl font-bold text-blue-600"></h2>
+                <div id="score" class="text-lg font-semibold text-gray-700">Pontos: 0</div>
+            </div>
+            <div id="question-image" class="mb-6 text-center bg-gray-50 p-4 rounded-lg"></div>
+            <p id="question-text" class="text-gray-800 text-lg md:text-xl mb-8 leading-relaxed"></p>
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Opções serão inseridas aqui -->
+            </div>
+            <div id="feedback-container" class="mt-6 p-4 rounded-lg text-left hidden text-sm"></div>
+            <div class="mt-8 text-center">
+                <button id="next-btn" class="bg-gray-800 text-white font-bold py-3 px-10 rounded-full hover:bg-gray-900 transition-colors text-base shadow-md hidden">
+                    Próxima Questão
+                </button>
+            </div>
+        </div>
+
+        <!-- Tela de Resultados -->
+        <div id="results-screen" class="quiz-card p-8 md:p-12 text-center hidden">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Quiz Finalizado!</h1>
+            <div id="result-text" class="text-gray-600 text-xl mb-6"></div>
+            <div id="final-score" class="text-5xl font-extrabold text-blue-600 mb-8"></div>
+            <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-full hover:bg-blue-700 transition-colors text-lg shadow-lg">
+                Tentar Novamente
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Um arquiteto projeta uma pirâmide de vidro para o topo de um prédio. A base da pirâmide é quadrada, com 16 metros de lado, e sua aresta lateral mede 17 metros. Qual será a altura final dessa pirâmide?",
+                image: `<svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-48" viewBox="0 0 100 100"><title>Diagrama da pirâmide</title><polygon points="50,10 10,80 90,80" fill="rgba(139, 195, 255, 0.2)" stroke="#3b82f6" stroke-width="1"/><polygon points="50,10 10,80 50,90" fill="rgba(139, 195, 255, 0.3)" stroke="#3b82f6" stroke-width="0.5"/><polygon points="50,10 90,80 50,90" fill="rgba(139, 195, 255, 0.4)" stroke="#3b82f6" stroke-width="0.5"/><line x1="10" y1="80" x2="50" y2="90" stroke="#3b82f6" stroke-width="1"/><line x1="90" y1="80" x2="50" y2="90" stroke="#3b82f6" stroke-width="1"/><line x1="50" y1="10" x2="50" y2="85" stroke-dasharray="2,2" stroke="red" stroke-width="1"/><line x1="50" y1="85" x2="10" y2="80" stroke-dasharray="2,2" stroke="black" stroke-width="1"/><text x="4" y="45" font-size="6" fill="black" transform="rotate(-65 10,50)">17 m</text><text x="52" y="50" font-size="6" fill="red">h = ?</text><text x="45" y="96" font-size="6" fill="black">16 m</text></svg>`,
+                options: ["14,5 metros", "12,7 metros", "14 metros", "13,2 metros"],
+                answer: "12,7 metros",
+                hint: "<b>Dica:</b> Lembre-se do Teorema de Pitágoras. Você precisará aplicá-lo duas vezes. Primeiro, encontre a diagonal da base quadrada. A altura da pirâmide, metade dessa diagonal e uma aresta lateral formam um triângulo retângulo.",
+                explanation: "<b>Solução:</b> A diagonal de um quadrado de lado 16m é `16√2` m. Metade da diagonal é `8√2` m. Agora, temos um triângulo retângulo com hipotenusa (aresta lateral) de 17m e um cateto de `8√2` m. A altura (h) é o outro cateto. Assim: `h² + (8√2)² = 17²` => `h² + 128 = 289` => `h² = 161`. Portanto, `h = √161 ≈ 12,7` metros."
+            },
+            {
+                question: "Um fazendeiro precisa calcular a área de um terreno em formato de trapézio isósceles. A base maior mede 30 metros, a base menor mede 18 metros e um dos lados inclinados mede 10 metros. Qual é a área do terreno?",
+                image: `<svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-48" viewBox="0 0 120 70"><title>Diagrama do trapézio</title><polygon points="20,10 100,10 110,60 10,60" fill="rgba(167, 243, 208, 0.4)" stroke="#059669" stroke-width="1"/><line x1="20" y1="10" x2="20" y2="60" stroke-dasharray="2,2" stroke="red" stroke-width="1"/><text x="55" y="8" font-size="6" fill="black">18 m</text><text x="55" y="68" font-size="6" fill="black">30 m</text><text x="0" y="38" font-size="6" fill="black" transform="rotate(-75 15,35)">10 m</text><text x="22" y="38" font-size="6" fill="red">h = ?</text></svg>`,
+                options: ["180 m²", "100 m²", "192 m²", "184 m²"],
+                answer: "192 m²",
+                hint: "<b>Dica:</b> Para calcular a área de um trapézio (`(Base_maior + Base_menor) * altura / 2`), você primeiro precisa encontrar a altura. Desenhe a altura a partir dos vértices da base menor para formar dois triângulos retângulos nas laterais.",
+                explanation: "<b>Solução:</b> A diferença entre as bases é `30 - 18 = 12` m. Como o trapézio é isósceles, essa diferença é dividida igualmente, criando bases de 6m para os triângulos retângulos laterais. Em um desses triângulos, a hipotenusa é 10m e um cateto é 6m. A altura (h) é o outro cateto. `h² + 6² = 10²` => `h² + 36 = 100` => `h² = 64`, então `h = 8` m. A área é `(30 + 18) * 8 / 2 = 192 m²`."
+            },
+            {
+                question: "Um engenheiro instala uma viga de escoramento apoiada no chão. Um poste vertical é instalado do chão até a viga (formando 90°). A distância do poste até o apoio A é 1,8m e até o apoio B é 3,2m. Qual o comprimento do poste?",
+                image: `<svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-48" viewBox="0 0 120 80"><title>Diagrama do escoramento</title><line x1="10" y1="70" x2="110" y1="70" stroke="black" stroke-width="1"/><line x1="20" y1="70" x2="100" y2="10" stroke="#7c3aed" stroke-width="2"/><line x1="66.4" y1="70" x2="66.4" y2="33.6" stroke="red" stroke-width="1.5"/><text x="68" y="55" font-size="6" fill="red">h = ?</text><text x="38" y="78" font-size="6" fill="black">1,8 m</text><text x="78" y="78" font-size="6" fill="black">3,2 m</text><text x="15" y="68" font-size="6" fill="black">A</text><text x="102" y="78" font-size="6" fill="black">B</text></svg>`,
+                options: ["2,4 m", "3,5 m", "4,3 m", "1,9 m"],
+                answer: "2,4 m",
+                hint: "<b>Dica:</b> Este problema envolve as relações métricas no triângulo retângulo. A altura relativa à hipotenusa está relacionada às projeções dos catetos sobre a hipotenusa. Qual fórmula usa a altura (h) e as duas projeções (m e n)?",
+                explanation: "<b>Solução:</b> A relação métrica principal aqui é `h² = m * n`, onde 'h' é a altura (o poste) e 'm' e 'n' são as projeções (as distâncias do poste aos apoios). Portanto, `h² = 1,8 * 3,2` => `h² = 5,76`. Tirando a raiz quadrada, `h = √5,76 = 2,4` metros."
+            }
+        ];
+
+        // Elementos da UI
+        const startScreen = document.getElementById('start-screen');
+        const infoScreen = document.getElementById('info-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const resultsScreen = document.getElementById('results-screen');
+
+        const startBtn = document.getElementById('start-btn');
+        const startQuestionsBtn = document.getElementById('start-questions-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const questionNumberEl = document.getElementById('question-number');
+        const scoreEl = document.getElementById('score');
+        const questionImageEl = document.getElementById('question-image');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const resultTextEl = document.getElementById('result-text');
+        const finalScoreEl = document.getElementById('final-score');
+        
+        let currentQuestionIndex = 0;
+        let score = 0;
+        
+        function showInfoScreen() {
+            startScreen.classList.add('hidden');
+            infoScreen.classList.remove('hidden');
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            infoScreen.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            questionScreen.classList.remove('hidden');
+            scoreEl.textContent = `Pontos: ${score}`;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionNumberEl.textContent = `Questão ${currentQuestionIndex + 1} de ${quizData.length}`;
+            questionTextEl.textContent = currentQuestion.question;
+            questionImageEl.innerHTML = currentQuestion.image || '';
+            
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn', 'w-full', 'p-4', 'border-2', 'border-gray-300', 'rounded-lg', 'text-left', 'text-gray-700', 'hover:bg-blue-100', 'hover:border-blue-400', 'font-medium');
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextBtn.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            feedbackContainer.innerHTML = '';
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+        
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const isCorrect = selectedBtn.textContent === quizData[currentQuestionIndex].answer;
+
+            feedbackContainer.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'border-green-300', 'bg-red-100', 'text-red-800', 'border-red-300');
+            feedbackContainer.classList.add('border');
+
+            if (isCorrect) {
+                if (!selectedBtn.classList.contains('correct')) {
+                    score++;
+                }
+                scoreEl.textContent = `Pontos: ${score}`;
+                selectedBtn.classList.add('correct');
+                
+                Array.from(optionsContainer.children).forEach(button => button.classList.add('disabled'));
+
+                feedbackContainer.innerHTML = `<h3 class="font-bold mb-2">Parabéns, resposta correta!</h3><p>${quizData[currentQuestionIndex].explanation}</p>`;
+                feedbackContainer.classList.add('bg-green-100', 'text-green-800', 'border-green-300');
+
+                if (quizData.length > currentQuestionIndex + 1) {
+                    nextBtn.textContent = "Próxima Questão";
+                } else {
+                    nextBtn.textContent = "Ver Resultados";
+                }
+                nextBtn.classList.remove('hidden');
+
+            } else {
+                selectedBtn.classList.add('incorrect', 'disabled');
+
+                feedbackContainer.innerHTML = `<h3 class="font-bold mb-2">Ops, não foi dessa vez.</h3><p>${quizData[currentQuestionIndex].hint} Tente outra opção.</p>`;
+                feedbackContainer.classList.add('bg-red-100', 'text-red-800', 'border-red-300');
+            }
+            feedbackContainer.classList.remove('hidden');
+        }
+
+        function handleNextOrResults() {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            questionScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            resultTextEl.textContent = `Você acertou ${score} de ${quizData.length} questões!`;
+            
+            let percentage = Math.round((score / quizData.length) * 100);
+            finalScoreEl.textContent = `${percentage}%`;
+
+            finalScoreEl.classList.remove('text-red-500', 'text-blue-600', 'text-green-600');
+            if (percentage < 50) {
+                finalScoreEl.classList.add('text-red-500');
+            } else if (percentage < 90) {
+                 finalScoreEl.classList.add('text-blue-600');
+            } else {
+                 finalScoreEl.classList.add('text-green-600');
+            }
+        }
+        
+        startBtn.addEventListener('click', showInfoScreen);
+        startQuestionsBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', handleNextOrResults);
+        restartBtn.addEventListener('click', () => {
+             resultsScreen.classList.add('hidden');
+             startScreen.classList.remove('hidden');
+        });
+
+    </script>
+</body>
+</html>
+
